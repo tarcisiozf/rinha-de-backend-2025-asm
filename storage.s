@@ -288,7 +288,7 @@ storage_destroy:
 	.cfi_endproc
 .LFE25:
 	.size	storage_destroy, .-storage_destroy
-	.ident	"GCC: (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0"
+	.ident	"Asm x86_64"
 	.section	.note.GNU-stack,"",@progbits
 	.section	.note.gnu.property,"a"
 	.align 8

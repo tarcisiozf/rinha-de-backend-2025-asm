@@ -24,7 +24,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.8"
+          cpus: "1.0"
           memory: 100M
   app-2:
     <<: *base-app
@@ -39,7 +39,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.40"
+          cpus: "0.20"
           memory: 100M
   haproxy:
     image: haproxy:3.2.3-alpine

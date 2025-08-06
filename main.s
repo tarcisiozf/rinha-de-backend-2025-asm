@@ -1,145 +1,130 @@
 	.file	"main.s"
 	.text
-	.section	.rodata.str1.8,"aMS",@progbits,1
-	.align 8
-.LC0:
-	.string	"Failed to start request for default processor.\n"
-	.align 8
-.LC1:
-	.string	"Failed to start request for fallback processor.\n"
-	.align 8
-.LC2:
-	.string	"Failed to send payment request back to channel.\n"
+	.section	.text.unlikely,"ax",@progbits
+.LCOLDB0:
 	.text
+.LHOTB0:
 	.p2align 4
-	.globl	worker
-	.type	worker, @function
-worker:
-.LFB205:
+	.type	send_static_string_content, @function
+send_static_string_content:
+.LFB194:
 	.cfi_startproc
-	endbr64
-	pushq	%r15
-	.cfi_def_cfa_offset 16
-	.cfi_offset 15, -16
-	leaq	.LC0(%rip), %r15
-	pushq	%r14
-	.cfi_def_cfa_offset 24
-	.cfi_offset 14, -24
 	pushq	%r13
-	.cfi_def_cfa_offset 32
-	.cfi_offset 13, -32
+	.cfi_def_cfa_offset 16
+	.cfi_offset 13, -16
+	movl	%esi, %r13d
 	pushq	%r12
-	.cfi_def_cfa_offset 40
-	.cfi_offset 12, -40
+	.cfi_def_cfa_offset 24
+	.cfi_offset 12, -24
 	pushq	%rbp
-	.cfi_def_cfa_offset 48
-	.cfi_offset 6, -48
+	.cfi_def_cfa_offset 32
+	.cfi_offset 6, -32
+	movq	%rdi, %rbp
 	pushq	%rbx
-	.cfi_def_cfa_offset 56
-	.cfi_offset 3, -56
-	subq	$264, %rsp
-	.cfi_def_cfa_offset 320
-	movq	%fs:40, %rax
-	movq	%rax, 248(%rsp)
-	xorl	%eax, %eax
-	leaq	112(%rsp), %r14
-	leaq	16(%rsp), %r12
-	movq	%r14, %rsi
-	leaq	64(%rsp), %r13
-	leaq	15(%rsp), %rbp
-	movq	%r12, %rdi
-	call	*init_payment_request@GOTPCREL(%rip)
-	movq	%r14, %rsi
-	movq	%r13, %rdi
-	call	*init_payment_request@GOTPCREL(%rip)
-	movb	$0, 15(%rsp)
-	.p2align 4,,10
-	.p2align 3
-.L13:
-	movq	payment_req_ch(%rip), %rdi
-	movq	%rbp, %rsi
-	call	*ch_try_recv@GOTPCREL(%rip)
-	cmpb	$1, 15(%rsp)
+	.cfi_def_cfa_offset 40
+	.cfi_offset 3, -40
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 48
+	movq	request_pool(%rip), %rdi
+	call	*objpool_get@GOTPCREL(%rip)
+	movq	%rbp, %rdi
 	movq	%rax, %rbx
-	jne	.L13
-	testq	%rax, %rax
-	je	.L13
-	vmovsd	amount(%rip), %xmm0
-	movq	%r14, %rsi
+	call	*strlen@GOTPCREL(%rip)
+	movl	$1, 4(%rbx)
+	movq	request_payload_pool(%rip), %rdi
+	movl	%r13d, 8(%rbx)
+	movq	%rax, %r12
+	call	*objpool_get@GOTPCREL(%rip)
+	movq	%r12, 24(%rbx)
+	movq	%r12, %rdx
+	movq	%rbp, %rsi
+	movq	%rax, 16(%rbx)
 	movq	%rax, %rdi
-	movl	$128, %edx
-	call	*build_payment_payload@GOTPCREL(%rip)
-	movq	payment_processor_default(%rip), %rdi
-	movq	%r12, %rsi
-	call	*request_start@GOTPCREL(%rip)
-	testb	%al, %al
-	je	.L4
-	movq	%r12, %rdi
-	call	*request_complete@GOTPCREL(%rip)
-	testb	%al, %al
-	je	.L6
-	movl	$1, %edx
-.L5:
-	movq	40(%rbx), %rsi
-	movq	storage(%rip), %rdi
-	call	*storage_add_entry@GOTPCREL(%rip)
-	movq	payment_req_pool(%rip), %rdi
-	movq	%rbx, %rsi
-	call	*objpool_release@GOTPCREL(%rip)
-	jmp	.L13
-	.p2align 4,,10
-	.p2align 3
-.L4:
-	movq	stderr(%rip), %rcx
-	movl	$47, %edx
-	movl	$1, %esi
-	movq	%r15, %rdi
-	call	*fwrite@GOTPCREL(%rip)
-.L6:
-	movq	payment_processor_fallback(%rip), %rdi
-	movq	%r13, %rsi
-	call	*request_start@GOTPCREL(%rip)
-	testb	%al, %al
-	je	.L7
-	movq	%r13, %rdi
-	call	*request_complete@GOTPCREL(%rip)
-	movl	$2, %edx
-	testb	%al, %al
-	jne	.L5
-	.p2align 4,,10
-	.p2align 3
-.L8:
-	movq	payment_req_ch(%rip), %rdi
-	movq	%rbx, %rsi
-	call	*ch_try_send@GOTPCREL(%rip)
-	testb	%al, %al
-	jne	.L13
-	movq	stderr(%rip), %rcx
-	movl	$48, %edx
-	movl	$1, %esi
-	leaq	.LC2(%rip), %rdi
-	call	*fwrite@GOTPCREL(%rip)
-	movq	payment_req_pool(%rip), %rdi
-	movq	%rbx, %rsi
-	call	*objpool_release@GOTPCREL(%rip)
-	jmp	.L13
+	call	*memcpy@GOTPCREL(%rip)
+	movq	ring(%rip), %rax
+	testb	$2, 192+ring(%rip)
+	movl	(%rax), %ecx
+	jne	.L7
+.L3:
+	movl	68+ring(%rip), %edx
+	movl	%edx, %eax
+	subl	%ecx, %eax
+	cmpl	92+ring(%rip), %eax
+	jnb	.L4
+	movl	88+ring(%rip), %eax
+	movl	$10, %esi
+	vpxor	%xmm0, %xmm0, %xmm0
+	leaq	ring(%rip), %rdi
+	shrx	%esi, 192+ring(%rip), %ecx
+	andl	$1, %ecx
+	andl	%edx, %eax
+	incl	%edx
+	shlx	%ecx, %eax, %eax
+	salq	$6, %rax
+	movl	%edx, 68+ring(%rip)
+	xorl	%edx, %edx
+	addq	56+ring(%rip), %rax
+	movb	$0, 1(%rax)
+	movq	$0, 40(%rax)
+	movw	%dx, 2(%rax)
+	movl	$0, 28(%rax)
+	movl	8(%rbx), %ecx
+	movl	4(%rbx), %edx
+	vmovdqu	%xmm0, 48(%rax)
+	movl	$2, (%rbx)
+	movl	%ecx, 4(%rax)
+	leaq	16(%rbx), %rcx
+	movb	$2, (%rax)
+	movq	$0, 8(%rax)
+	movq	%rcx, 16(%rax)
+	movl	%edx, 24(%rax)
+	movq	%rbx, 32(%rax)
+	addq	$8, %rsp
+	.cfi_remember_state
+	.cfi_def_cfa_offset 40
+	popq	%rbx
+	.cfi_def_cfa_offset 32
+	popq	%rbp
+	.cfi_def_cfa_offset 24
+	popq	%r12
+	.cfi_def_cfa_offset 16
+	popq	%r13
+	.cfi_def_cfa_offset 8
+	jmp	*io_uring_submit@GOTPCREL(%rip)
 	.p2align 4,,10
 	.p2align 3
 .L7:
-	movq	stderr(%rip), %rcx
-	movl	$48, %edx
-	movl	$1, %esi
-	leaq	.LC1(%rip), %rdi
-	call	*fwrite@GOTPCREL(%rip)
-	jmp	.L8
+	.cfi_restore_state
+	jmp	.L3
 	.cfi_endproc
-.LFE205:
-	.size	worker, .-worker
-	.section	.text.unlikely,"ax",@progbits
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	send_static_string_content.cold, @function
+send_static_string_content.cold:
+.LFSB194:
+.L4:
+	.cfi_def_cfa_offset 48
+	.cfi_offset 3, -40
+	.cfi_offset 6, -32
+	.cfi_offset 12, -24
+	.cfi_offset 13, -16
+	movl	$2, (%rbx)
+	movb	$0, 0
+	ud2
+	.cfi_endproc
+.LFE194:
+	.text
+	.size	send_static_string_content, .-send_static_string_content
+	.section	.text.unlikely
+	.size	send_static_string_content.cold, .-send_static_string_content.cold
+.LCOLDE0:
+	.text
+.LHOTE0:
+	.section	.text.unlikely
 	.globl	fatal_error
 	.type	fatal_error, @function
 fatal_error:
-.LFB188:
+.LFB189:
 	.cfi_startproc
 	endbr64
 	pushq	%rax
@@ -152,26 +137,26 @@ fatal_error:
 	movl	$1, %edi
 	call	*exit@GOTPCREL(%rip)
 	.cfi_endproc
-.LFE188:
+.LFE189:
 	.size	fatal_error, .-fatal_error
 	.section	.rodata.str1.1,"aMS",@progbits,1
-.LC3:
+.LC1:
 	.string	"socket()"
-.LC4:
+.LC2:
 	.string	"setsockopt(SO_REUSEADDR)"
-.LC5:
+.LC3:
 	.string	"bind()"
-.LC6:
+.LC4:
 	.string	"listen()"
 	.section	.text.unlikely
-.LCOLDB7:
+.LCOLDB5:
 	.text
-.LHOTB7:
+.LHOTB5:
 	.p2align 4
 	.globl	setup_listening_socket
 	.type	setup_listening_socket, @function
 setup_listening_socket:
-.LFB189:
+.LFB190:
 	.cfi_startproc
 	endbr64
 	pushq	%rbp
@@ -191,7 +176,7 @@ setup_listening_socket:
 	xorl	%eax, %eax
 	call	*socket@GOTPCREL(%rip)
 	cmpl	$-1, %eax
-	je	.L24
+	je	.L16
 	leaq	12(%rsp), %rcx
 	movl	$4, %r8d
 	movl	$2, %edx
@@ -201,7 +186,7 @@ setup_listening_socket:
 	movl	%eax, %ebx
 	call	*setsockopt@GOTPCREL(%rip)
 	testl	%eax, %eax
-	js	.L25
+	js	.L17
 	movl	$2, %eax
 	leaq	16(%rsp), %rsi
 	movl	$16, %edx
@@ -212,15 +197,15 @@ setup_listening_socket:
 	movbew	%bp, 18(%rsp)
 	call	*bind@GOTPCREL(%rip)
 	testl	%eax, %eax
-	js	.L26
+	js	.L18
 	movl	$10, %esi
 	movl	%ebx, %edi
 	call	*listen@GOTPCREL(%rip)
 	testl	%eax, %eax
-	js	.L27
+	js	.L19
 	movq	40(%rsp), %rax
 	subq	%fs:40, %rax
-	jne	.L29
+	jne	.L21
 	addq	$56, %rsp
 	.cfi_remember_state
 	.cfi_def_cfa_offset 24
@@ -230,7 +215,7 @@ setup_listening_socket:
 	popq	%rbp
 	.cfi_def_cfa_offset 8
 	ret
-.L29:
+.L21:
 	.cfi_restore_state
 	call	*__stack_chk_fail@GOTPCREL(%rip)
 	.cfi_endproc
@@ -238,40 +223,40 @@ setup_listening_socket:
 	.cfi_startproc
 	.type	setup_listening_socket.cold, @function
 setup_listening_socket.cold:
-.LFSB189:
-.L27:
+.LFSB190:
+.L19:
 	.cfi_def_cfa_offset 80
 	.cfi_offset 3, -24
 	.cfi_offset 6, -16
-	leaq	.LC6(%rip), %rdi
-	call	fatal_error
-.L26:
-	leaq	.LC5(%rip), %rdi
-	call	fatal_error
-.L25:
 	leaq	.LC4(%rip), %rdi
 	call	fatal_error
-.L24:
+.L18:
 	leaq	.LC3(%rip), %rdi
 	call	fatal_error
+.L17:
+	leaq	.LC2(%rip), %rdi
+	call	fatal_error
+.L16:
+	leaq	.LC1(%rip), %rdi
+	call	fatal_error
 	.cfi_endproc
-.LFE189:
+.LFE190:
 	.text
 	.size	setup_listening_socket, .-setup_listening_socket
 	.section	.text.unlikely
 	.size	setup_listening_socket.cold, .-setup_listening_socket.cold
-.LCOLDE7:
+.LCOLDE5:
 	.text
-.LHOTE7:
+.LHOTE5:
 	.section	.text.unlikely
-.LCOLDB8:
+.LCOLDB6:
 	.text
-.LHOTB8:
+.LHOTB6:
 	.p2align 4
 	.globl	add_accept_request
 	.type	add_accept_request, @function
 add_accept_request:
-.LFB190:
+.LFB191:
 	.cfi_startproc
 	endbr64
 	movq	ring(%rip), %rax
@@ -279,13 +264,13 @@ add_accept_request:
 	testb	$2, 192+ring(%rip)
 	vpinsrq	$1, %rsi, %xmm2, %xmm0
 	movl	(%rax), %ecx
-	jne	.L39
-.L32:
+	jne	.L31
+.L24:
 	movl	68+ring(%rip), %eax
 	movl	%eax, %edx
 	subl	%ecx, %edx
 	cmpl	92+ring(%rip), %edx
-	jnb	.L33
+	jnb	.L25
 	pushq	%rbx
 	.cfi_def_cfa_offset 16
 	.cfi_offset 3, -16
@@ -319,36 +304,36 @@ add_accept_request:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L39:
+.L31:
 	.cfi_restore 3
-	jmp	.L32
+	jmp	.L24
 	.cfi_endproc
 	.section	.text.unlikely
 	.cfi_startproc
 	.type	add_accept_request.cold, @function
 add_accept_request.cold:
-.LFSB190:
-.L33:
+.LFSB191:
+.L25:
 	movb	$0, 0
 	ud2
 	.cfi_endproc
-.LFE190:
+.LFE191:
 	.text
 	.size	add_accept_request, .-add_accept_request
 	.section	.text.unlikely
 	.size	add_accept_request.cold, .-add_accept_request.cold
-.LCOLDE8:
+.LCOLDE6:
 	.text
-.LHOTE8:
+.LHOTE6:
 	.section	.text.unlikely
-.LCOLDB9:
+.LCOLDB7:
 	.text
-.LHOTB9:
+.LHOTB7:
 	.p2align 4
 	.globl	add_read_request
 	.type	add_read_request, @function
 add_read_request:
-.LFB191:
+.LFB192:
 	.cfi_startproc
 	endbr64
 	pushq	%rbp
@@ -367,14 +352,14 @@ add_read_request:
 	movq	ring(%rip), %rax
 	testb	$2, 192+ring(%rip)
 	movl	(%rax), %ecx
-	jne	.L47
-.L42:
+	jne	.L39
+.L34:
 	movl	68+ring(%rip), %eax
 	movq	request_pool(%rip), %rdi
 	movl	%eax, %edx
 	subl	%ecx, %edx
 	cmpl	92+ring(%rip), %edx
-	jnb	.L43
+	jnb	.L35
 	movl	88+ring(%rip), %ebx
 	movl	$10, %esi
 	vpxor	%xmm0, %xmm0, %xmm0
@@ -438,16 +423,16 @@ add_read_request:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L47:
+.L39:
 	.cfi_restore_state
-	jmp	.L42
+	jmp	.L34
 	.cfi_endproc
 	.section	.text.unlikely
 	.cfi_startproc
 	.type	add_read_request.cold, @function
 add_read_request.cold:
-.LFSB191:
-.L43:
+.LFSB192:
+.L35:
 	.cfi_def_cfa 6, 16
 	.cfi_offset 3, -40
 	.cfi_offset 6, -16
@@ -468,35 +453,35 @@ add_read_request.cold:
 	movb	$0, 0
 	ud2
 	.cfi_endproc
-.LFE191:
+.LFE192:
 	.text
 	.size	add_read_request, .-add_read_request
 	.section	.text.unlikely
 	.size	add_read_request.cold, .-add_read_request.cold
-.LCOLDE9:
+.LCOLDE7:
 	.text
-.LHOTE9:
+.LHOTE7:
 	.section	.text.unlikely
-.LCOLDB10:
+.LCOLDB8:
 	.text
-.LHOTB10:
+.LHOTB8:
 	.p2align 4
 	.globl	add_write_request
 	.type	add_write_request, @function
 add_write_request:
-.LFB192:
+.LFB193:
 	.cfi_startproc
 	endbr64
 	movq	ring(%rip), %rax
 	testb	$2, 192+ring(%rip)
 	movl	(%rax), %ecx
-	jne	.L57
-.L50:
+	jne	.L49
+.L42:
 	movl	68+ring(%rip), %edx
 	movl	%edx, %eax
 	subl	%ecx, %eax
 	cmpl	92+ring(%rip), %eax
-	jnb	.L51
+	jnb	.L43
 	subq	$8, %rsp
 	.cfi_def_cfa_offset 16
 	movl	$10, %esi
@@ -534,191 +519,43 @@ add_write_request:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L57:
-	jmp	.L50
+.L49:
+	jmp	.L42
 	.cfi_endproc
 	.section	.text.unlikely
 	.cfi_startproc
 	.type	add_write_request.cold, @function
 add_write_request.cold:
-.LFSB192:
-.L51:
-	movl	$2, (%rdi)
-	movb	$0, 0
-	ud2
-	.cfi_endproc
-.LFE192:
-	.text
-	.size	add_write_request, .-add_write_request
-	.section	.text.unlikely
-	.size	add_write_request.cold, .-add_write_request.cold
-.LCOLDE10:
-	.text
-.LHOTE10:
-	.section	.text.unlikely
-.LCOLDB11:
-	.text
-.LHOTB11:
-	.p2align 4
-	.globl	send_static_string_content
-	.type	send_static_string_content, @function
-send_static_string_content:
-.LFB193:
-	.cfi_startproc
-	endbr64
-	pushq	%r13
-	.cfi_def_cfa_offset 16
-	.cfi_offset 13, -16
-	movl	%esi, %r13d
-	pushq	%r12
-	.cfi_def_cfa_offset 24
-	.cfi_offset 12, -24
-	pushq	%rbp
-	.cfi_def_cfa_offset 32
-	.cfi_offset 6, -32
-	movq	%rdi, %rbp
-	pushq	%rbx
-	.cfi_def_cfa_offset 40
-	.cfi_offset 3, -40
-	subq	$8, %rsp
-	.cfi_def_cfa_offset 48
-	movq	request_pool(%rip), %rdi
-	call	*objpool_get@GOTPCREL(%rip)
-	movq	%rbp, %rdi
-	movq	%rax, %rbx
-	call	*strlen@GOTPCREL(%rip)
-	movl	$1, 4(%rbx)
-	movq	request_payload_pool(%rip), %rdi
-	movl	%r13d, 8(%rbx)
-	movq	%rax, %r12
-	call	*objpool_get@GOTPCREL(%rip)
-	movq	%r12, 24(%rbx)
-	movq	%r12, %rdx
-	movq	%rbp, %rsi
-	movq	%rax, 16(%rbx)
-	movq	%rax, %rdi
-	call	*memcpy@GOTPCREL(%rip)
-	movq	ring(%rip), %rax
-	testb	$2, 192+ring(%rip)
-	movl	(%rax), %ecx
-	jne	.L63
-.L60:
-	movl	68+ring(%rip), %edx
-	movl	%edx, %eax
-	subl	%ecx, %eax
-	cmpl	92+ring(%rip), %eax
-	jnb	.L61
-	movl	88+ring(%rip), %eax
-	movl	$10, %esi
-	vpxor	%xmm0, %xmm0, %xmm0
-	leaq	ring(%rip), %rdi
-	shrx	%esi, 192+ring(%rip), %ecx
-	andl	$1, %ecx
-	andl	%edx, %eax
-	incl	%edx
-	shlx	%ecx, %eax, %eax
-	salq	$6, %rax
-	movl	%edx, 68+ring(%rip)
-	xorl	%edx, %edx
-	addq	56+ring(%rip), %rax
-	movb	$0, 1(%rax)
-	movq	$0, 40(%rax)
-	movw	%dx, 2(%rax)
-	movl	$0, 28(%rax)
-	movl	8(%rbx), %ecx
-	movl	4(%rbx), %edx
-	vmovdqu	%xmm0, 48(%rax)
-	movl	$2, (%rbx)
-	movl	%ecx, 4(%rax)
-	leaq	16(%rbx), %rcx
-	movb	$2, (%rax)
-	movq	$0, 8(%rax)
-	movq	%rcx, 16(%rax)
-	movl	%edx, 24(%rax)
-	movq	%rbx, 32(%rax)
-	addq	$8, %rsp
-	.cfi_remember_state
-	.cfi_def_cfa_offset 40
-	popq	%rbx
-	.cfi_def_cfa_offset 32
-	popq	%rbp
-	.cfi_def_cfa_offset 24
-	popq	%r12
-	.cfi_def_cfa_offset 16
-	popq	%r13
-	.cfi_def_cfa_offset 8
-	jmp	*io_uring_submit@GOTPCREL(%rip)
-	.p2align 4,,10
-	.p2align 3
-.L63:
-	.cfi_restore_state
-	jmp	.L60
-	.cfi_endproc
-	.section	.text.unlikely
-	.cfi_startproc
-	.type	send_static_string_content.cold, @function
-send_static_string_content.cold:
 .LFSB193:
-.L61:
-	.cfi_def_cfa_offset 48
-	.cfi_offset 3, -40
-	.cfi_offset 6, -32
-	.cfi_offset 12, -24
-	.cfi_offset 13, -16
-	movl	$2, (%rbx)
+.L43:
+	movl	$2, (%rdi)
 	movb	$0, 0
 	ud2
 	.cfi_endproc
 .LFE193:
 	.text
-	.size	send_static_string_content, .-send_static_string_content
+	.size	add_write_request, .-add_write_request
 	.section	.text.unlikely
-	.size	send_static_string_content.cold, .-send_static_string_content.cold
-.LCOLDE11:
+	.size	add_write_request.cold, .-add_write_request.cold
+.LCOLDE8:
 	.text
-.LHOTE11:
-	.p2align 4
-	.globl	handle_unimplemented_method
-	.type	handle_unimplemented_method, @function
-handle_unimplemented_method:
-.LFB194:
-	.cfi_startproc
-	endbr64
-	movl	%edi, %esi
-	movq	unimplemented_content(%rip), %rdi
-	jmp	send_static_string_content
-	.cfi_endproc
-.LFE194:
-	.size	handle_unimplemented_method, .-handle_unimplemented_method
-	.p2align 4
-	.globl	handle_http_empty_200
-	.type	handle_http_empty_200, @function
-handle_http_empty_200:
-.LFB195:
-	.cfi_startproc
-	endbr64
-	movl	%edi, %esi
-	movq	http_empty_200_content(%rip), %rdi
-	jmp	send_static_string_content
-	.cfi_endproc
-.LFE195:
-	.size	handle_http_empty_200, .-handle_http_empty_200
+.LHOTE8:
 	.section	.rodata.str1.1
-.LC12:
+.LC9:
 	.string	"%4d-%2d-%2dT%2d:%2d:%2d.%3dZ"
 	.text
 	.p2align 4
 	.globl	parse_iso8601_utc
 	.type	parse_iso8601_utc, @function
 parse_iso8601_utc:
-.LFB196:
+.LFB197:
 	.cfi_startproc
 	endbr64
 	pushq	%rbp
 	.cfi_def_cfa_offset 16
 	.cfi_offset 6, -16
 	vpxor	%xmm0, %xmm0, %xmm0
-	leaq	.LC12(%rip), %rsi
+	leaq	.LC9(%rip), %rsi
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register 6
 	pushq	%r10
@@ -744,9 +581,9 @@ parse_iso8601_utc:
 	pushq	%rax
 	xorl	%eax, %eax
 	vzeroupper
-	call	*__isoc99_sscanf@GOTPCREL(%rip)
+	call	*__isoc23_sscanf@GOTPCREL(%rip)
 	vmovq	-64(%rbp), %xmm0
-	vmovq	.LC13(%rip), %xmm1
+	vmovq	.LC10(%rip), %xmm1
 	addq	$32, %rsp
 	movq	%rbx, %rdi
 	vpaddd	%xmm1, %xmm0, %xmm0
@@ -757,7 +594,7 @@ parse_iso8601_utc:
 	addq	%rdx, %rax
 	movq	-24(%rbp), %rdx
 	subq	%fs:40, %rdx
-	jne	.L69
+	jne	.L53
 	leaq	-16(%rbp), %rsp
 	popq	%rbx
 	popq	%r10
@@ -765,31 +602,31 @@ parse_iso8601_utc:
 	.cfi_remember_state
 	.cfi_def_cfa 7, 8
 	ret
-.L69:
+.L53:
 	.cfi_restore_state
 	call	*__stack_chk_fail@GOTPCREL(%rip)
 	.cfi_endproc
-.LFE196:
+.LFE197:
 	.size	parse_iso8601_utc, .-parse_iso8601_utc
-	.section	.rodata.str1.8
+	.section	.rodata.str1.8,"aMS",@progbits,1
 	.align 8
-.LC16:
+.LC13:
 	.string	"Failed to query storage for summary."
 	.align 8
-.LC17:
+.LC14:
 	.string	"Failed to query AUX storage for summary: %s.\n"
 	.align 8
-.LC18:
+.LC15:
 	.string	"Failed to open storage file for reading"
 	.section	.rodata.str1.1
-.LC19:
+.LC16:
 	.string	"in queue: %lu\n"
 	.text
 	.p2align 4
 	.globl	handle_get_summary
 	.type	handle_get_summary, @function
 handle_get_summary:
-.LFB197:
+.LFB198:
 	.cfi_startproc
 	endbr64
 	pushq	%r13
@@ -823,8 +660,8 @@ handle_get_summary:
 	movq	$0x000000000, 24(%rsp)
 	call	*storage_query@GOTPCREL(%rip)
 	testb	%al, %al
-	je	.L76
-.L71:
+	je	.L60
+.L55:
 	movq	%rbx, %rdx
 	leaq	aux_file(%rip), %rbx
 	movq	%r12, %rcx
@@ -832,18 +669,17 @@ handle_get_summary:
 	movq	%rbx, %rdi
 	call	*storage_query@GOTPCREL(%rip)
 	testb	%al, %al
-	je	.L77
+	je	.L61
 	vxorps	%xmm0, %xmm0, %xmm0
 	vmovsd	amount(%rip), %xmm2
-	movq	payment_req_ch(%rip), %rax
-	leaq	.LC19(%rip), %rdi
+	movq	pending(%rip), %rax
+	leaq	.LC16(%rip), %rdi
 	vcvtsi2sdq	(%rsp), %xmm0, %xmm1
 	leaq	32(%rsp), %rbx
 	vcvtsi2sdq	16(%rsp), %xmm0, %xmm0
-	movq	8(%rax), %rax
-	leaq	288(%rsp), %r12
 	movq	16(%rax), %rsi
 	xorl	%eax, %eax
+	leaq	288(%rsp), %r12
 	vmulsd	%xmm2, %xmm1, %xmm1
 	vmulsd	%xmm2, %xmm0, %xmm0
 	vmovsd	%xmm1, 8(%rsp)
@@ -872,7 +708,7 @@ handle_get_summary:
 	call	send_static_string_content
 	movq	808(%rsp), %rax
 	subq	%fs:40, %rax
-	jne	.L78
+	jne	.L62
 	addq	$824, %rsp
 	.cfi_remember_state
 	.cfi_def_cfa_offset 40
@@ -887,46 +723,140 @@ handle_get_summary:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L76:
+.L60:
 	.cfi_restore_state
-	leaq	.LC16(%rip), %rdi
+	leaq	.LC13(%rip), %rdi
 	call	*puts@GOTPCREL(%rip)
-	jmp	.L71
-.L78:
+	jmp	.L55
+.L62:
 	call	*__stack_chk_fail@GOTPCREL(%rip)
-.L77:
+.L61:
 	movq	%rbx, %rsi
-	leaq	.LC17(%rip), %rdi
+	leaq	.LC14(%rip), %rdi
 	call	*printf@GOTPCREL(%rip)
-	leaq	.LC18(%rip), %rdi
+	leaq	.LC15(%rip), %rdi
 	call	*perror@GOTPCREL(%rip)
 	movl	$1, %edi
 	call	*exit@GOTPCREL(%rip)
 	.cfi_endproc
-.LFE197:
+.LFE198:
 	.size	handle_get_summary, .-handle_get_summary
+	.section	.rodata.str1.8
+	.align 8
+.LC17:
+	.string	"Failed to start request for default processor.\n"
+	.align 8
+.LC18:
+	.string	"Failed to start request for fallback processor.\n"
+	.text
 	.p2align 4
-	.globl	handle_payment
-	.type	handle_payment, @function
-handle_payment:
-.LFB198:
+	.globl	foo
+	.type	foo, @function
+foo:
+.LFB199:
 	.cfi_startproc
 	endbr64
 	pushq	%rbp
 	.cfi_def_cfa_offset 16
 	.cfi_offset 6, -16
+	leaq	payload(%rip), %rsi
+	movl	$128, %edx
+	leaq	default_req(%rip), %rbp
+	pushq	%rbx
+	.cfi_def_cfa_offset 24
+	.cfi_offset 3, -24
+	movq	%rdi, %rbx
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 32
+	vmovsd	amount(%rip), %xmm0
+	call	*build_payment_payload@GOTPCREL(%rip)
+	movq	payment_processor_default(%rip), %rdi
+	movq	%rbp, %rsi
+	call	*request_start@GOTPCREL(%rip)
+	testb	%al, %al
+	je	.L64
+	movq	payment_processor_default(%rip), %rdi
+	movq	%rbp, %rsi
+	call	*request_complete@GOTPCREL(%rip)
+	testb	%al, %al
+	je	.L66
+	movl	$1, %edx
+	jmp	.L65
+	.p2align 4,,10
+	.p2align 3
+.L64:
+	movq	stderr(%rip), %rcx
+	movl	$47, %edx
+	movl	$1, %esi
+	leaq	.LC17(%rip), %rdi
+	call	*fwrite@GOTPCREL(%rip)
+.L66:
+	leaq	fallback_req(%rip), %rbp
+	movq	payment_processor_fallback(%rip), %rdi
+	movq	%rbp, %rsi
+	call	*request_start@GOTPCREL(%rip)
+	testb	%al, %al
+	je	.L67
+	movq	payment_processor_fallback(%rip), %rdi
+	movq	%rbp, %rsi
+	call	*request_complete@GOTPCREL(%rip)
+	movl	$2, %edx
+	testb	%al, %al
+	je	.L68
+.L65:
+	movq	40(%rbx), %rsi
+	movq	storage(%rip), %rdi
+	call	*storage_add_entry@GOTPCREL(%rip)
+	movq	payment_req_pool(%rip), %rdi
+	addq	$8, %rsp
+	.cfi_remember_state
+	.cfi_def_cfa_offset 24
+	movq	%rbx, %rsi
+	popq	%rbx
+	.cfi_def_cfa_offset 16
+	popq	%rbp
+	.cfi_def_cfa_offset 8
+	jmp	*objpool_release@GOTPCREL(%rip)
+	.p2align 4,,10
+	.p2align 3
+.L67:
+	.cfi_restore_state
+	movq	stderr(%rip), %rcx
+	movl	$48, %edx
+	movl	$1, %esi
+	leaq	.LC18(%rip), %rdi
+	call	*fwrite@GOTPCREL(%rip)
+.L68:
+	movq	pending(%rip), %rdi
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 24
+	movq	%rbx, %rsi
+	popq	%rbx
+	.cfi_def_cfa_offset 16
+	popq	%rbp
+	.cfi_def_cfa_offset 8
+	jmp	*stack_push@GOTPCREL(%rip)
+	.cfi_endproc
+.LFE199:
+	.size	foo, .-foo
+	.p2align 4
+	.globl	handle_payment
+	.type	handle_payment, @function
+handle_payment:
+.LFB200:
+	.cfi_startproc
+	endbr64
+	pushq	%rbp
+	.cfi_def_cfa_offset 16
+	.cfi_offset 6, -16
+	movq	payment_req_pool(%rip), %rdi
 	movq	%rsp, %rbp
 	.cfi_def_cfa_register 6
-	pushq	%r13
-	.cfi_offset 13, -24
-	movl	%edi, %r13d
 	pushq	%r12
-	.cfi_offset 12, -32
+	.cfi_offset 12, -24
 	movq	%rsi, %r12
 	pushq	%rbx
-	subq	$8, %rsp
-	.cfi_offset 3, -40
-	movq	payment_req_pool(%rip), %rdi
+	.cfi_offset 3, -32
 	call	*objpool_get@GOTPCREL(%rip)
 	vmovdqu	16(%r12), %ymm1
 	xorl	%edi, %edi
@@ -940,203 +870,189 @@ handle_payment:
 	vxorpd	%xmm0, %xmm0, %xmm0
 	vcomisd	amount(%rip), %xmm0
 	movq	%rax, 40(%rbx)
-	je	.L84
-.L80:
-	movq	http_empty_200_content(%rip), %rdi
-	movl	%r13d, %esi
-	call	send_static_string_content
-	movq	payment_req_ch(%rip), %rdi
-	addq	$8, %rsp
+	je	.L77
+.L73:
 	movq	%rbx, %rsi
 	popq	%rbx
+	movq	pending(%rip), %rdi
 	popq	%r12
-	popq	%r13
 	popq	%rbp
 	.cfi_remember_state
 	.cfi_def_cfa 7, 8
-	jmp	*ch_send@GOTPCREL(%rip)
+	jmp	*stack_push@GOTPCREL(%rip)
 	.p2align 4,,10
 	.p2align 3
-.L84:
+.L77:
 	.cfi_restore_state
 	leaq	63(%r12), %rdi
 	xorl	%esi, %esi
 	call	*strtod@GOTPCREL(%rip)
 	vmovsd	%xmm0, amount(%rip)
-	jmp	.L80
+	jmp	.L73
 	.cfi_endproc
-.LFE198:
+.LFE200:
 	.size	handle_payment, .-handle_payment
 	.section	.rodata.str1.1
-.LC20:
+.LC19:
 	.string	"GET"
-.LC21:
+.LC20:
 	.string	"from="
-.LC22:
+.LC21:
 	.string	"to="
-.LC23:
+.LC22:
 	.string	"correlationId"
 	.text
 	.p2align 4
 	.globl	handle_http_method
 	.type	handle_http_method, @function
 handle_http_method:
-.LFB199:
+.LFB201:
 	.cfi_startproc
 	endbr64
-	pushq	%r12
+	pushq	%r13
 	.cfi_def_cfa_offset 16
-	.cfi_offset 12, -16
-	pushq	%rbp
+	.cfi_offset 13, -16
+	movq	%rsi, %r13
+	pushq	%r12
 	.cfi_def_cfa_offset 24
-	.cfi_offset 6, -24
+	.cfi_offset 12, -24
+	pushq	%rbp
+	.cfi_def_cfa_offset 32
+	.cfi_offset 6, -32
 	movl	%edx, %ebp
 	pushq	%rbx
-	.cfi_def_cfa_offset 32
-	.cfi_offset 3, -32
+	.cfi_def_cfa_offset 40
+	.cfi_offset 3, -40
 	movq	%rdi, %rbx
-	subq	$16, %rsp
+	subq	$8, %rsp
 	.cfi_def_cfa_offset 48
 	cmpw	$17735, (%rdi)
-	je	.L101
-.L86:
+	je	.L94
+.L79:
 	cmpl	$1414745936, (%rbx)
-	jne	.L102
+	jne	.L84
+	movq	http_empty_200_content(%rip), %rdi
+	movl	%ebp, %esi
+	call	send_static_string_content
+	movq	%r13, %rsi
 	movl	$13, %ecx
-	leaq	.LC23(%rip), %rdx
+	leaq	.LC22(%rip), %rdx
 	movq	%rbx, %rdi
 	call	*memmem@GOTPCREL(%rip)
 	movq	%rax, %rsi
 	testq	%rax, %rax
-	je	.L103
-	addq	$16, %rsp
+	je	.L92
+	addq	$8, %rsp
 	.cfi_remember_state
-	.cfi_def_cfa_offset 32
+	.cfi_def_cfa_offset 40
 	movl	%ebp, %edi
 	popq	%rbx
-	.cfi_def_cfa_offset 24
+	.cfi_def_cfa_offset 32
 	popq	%rbp
-	.cfi_def_cfa_offset 16
+	.cfi_def_cfa_offset 24
 	popq	%r12
+	.cfi_def_cfa_offset 16
+	popq	%r13
 	.cfi_def_cfa_offset 8
 	jmp	handle_payment
 	.p2align 4,,10
 	.p2align 3
-.L101:
+.L84:
+	.cfi_restore_state
+	movq	unimplemented_content(%rip), %rdi
+	addq	$8, %rsp
+	.cfi_remember_state
+	.cfi_def_cfa_offset 40
+	movl	%ebp, %esi
+	popq	%rbx
+	.cfi_def_cfa_offset 32
+	popq	%rbp
+	.cfi_def_cfa_offset 24
+	popq	%r12
+	.cfi_def_cfa_offset 16
+	popq	%r13
+	.cfi_def_cfa_offset 8
+	jmp	send_static_string_content
+	.p2align 4,,10
+	.p2align 3
+.L94:
 	.cfi_restore_state
 	cmpb	$84, 2(%rdi)
-	jne	.L86
+	jne	.L79
 	movl	$5, %ecx
-	leaq	.LC21(%rip), %rdx
-	movq	%rsi, 8(%rsp)
+	leaq	.LC20(%rip), %rdx
 	xorl	%r12d, %r12d
 	call	*memmem@GOTPCREL(%rip)
-	movq	8(%rsp), %rsi
-	testq	%rax, %rax
 	movq	%rax, %rdi
-	je	.L89
+	testq	%rax, %rax
+	je	.L82
 	addq	$5, %rdi
-	movq	%rsi, 8(%rsp)
 	call	parse_iso8601_utc
-	movq	8(%rsp), %rsi
 	movq	%rax, %r12
-.L89:
-	leaq	.LC22(%rip), %rdx
+.L82:
+	leaq	.LC21(%rip), %rdx
 	movl	$3, %ecx
+	movq	%r13, %rsi
 	movq	%rbx, %rdi
 	call	*memmem@GOTPCREL(%rip)
 	xorl	%edx, %edx
 	testq	%rax, %rax
-	je	.L90
+	je	.L83
 	leaq	3(%rax), %rdi
 	call	parse_iso8601_utc
 	movq	%rax, %rdx
-.L90:
-	addq	$16, %rsp
+.L83:
+	addq	$8, %rsp
 	.cfi_remember_state
-	.cfi_def_cfa_offset 32
+	.cfi_def_cfa_offset 40
 	movl	%ebp, %edi
 	movq	%r12, %rsi
 	popq	%rbx
-	.cfi_def_cfa_offset 24
+	.cfi_def_cfa_offset 32
 	popq	%rbp
-	.cfi_def_cfa_offset 16
+	.cfi_def_cfa_offset 24
 	popq	%r12
+	.cfi_def_cfa_offset 16
+	popq	%r13
 	.cfi_def_cfa_offset 8
 	jmp	handle_get_summary
 	.p2align 4,,10
 	.p2align 3
-.L103:
+.L92:
 	.cfi_restore_state
-	movq	http_empty_200_content(%rip), %rdi
-	addq	$16, %rsp
-	.cfi_remember_state
-	.cfi_def_cfa_offset 32
-	movl	%ebp, %esi
-	popq	%rbx
-	.cfi_def_cfa_offset 24
-	popq	%rbp
-	.cfi_def_cfa_offset 16
-	popq	%r12
-	.cfi_def_cfa_offset 8
-	jmp	send_static_string_content
-	.p2align 4,,10
-	.p2align 3
-.L102:
-	.cfi_restore_state
-	movq	unimplemented_content(%rip), %rdi
-	addq	$16, %rsp
-	.cfi_def_cfa_offset 32
-	movl	%ebp, %esi
-	popq	%rbx
-	.cfi_def_cfa_offset 24
-	popq	%rbp
-	.cfi_def_cfa_offset 16
-	popq	%r12
-	.cfi_def_cfa_offset 8
-	jmp	send_static_string_content
-	.cfi_endproc
-.LFE199:
-	.size	handle_http_method, .-handle_http_method
-	.p2align 4
-	.globl	handle_client_request
-	.type	handle_client_request, @function
-handle_client_request:
-.LFB200:
-	.cfi_startproc
-	endbr64
-	subq	$8, %rsp
-	.cfi_def_cfa_offset 16
-	movl	8(%rdi), %edx
-	movq	24(%rdi), %rsi
-	movq	16(%rdi), %rdi
-	call	handle_http_method
-	xorl	%eax, %eax
 	addq	$8, %rsp
+	.cfi_def_cfa_offset 40
+	popq	%rbx
+	.cfi_def_cfa_offset 32
+	popq	%rbp
+	.cfi_def_cfa_offset 24
+	popq	%r12
+	.cfi_def_cfa_offset 16
+	popq	%r13
 	.cfi_def_cfa_offset 8
 	ret
 	.cfi_endproc
-.LFE200:
-	.size	handle_client_request, .-handle_client_request
+.LFE201:
+	.size	handle_http_method, .-handle_http_method
 	.p2align 4
 	.globl	release_request
 	.type	release_request, @function
 release_request:
-.LFB201:
+.LFB202:
 	.cfi_startproc
 	endbr64
 	testq	%rdi, %rdi
-	je	.L112
+	je	.L101
 	pushq	%rbx
 	.cfi_def_cfa_offset 16
 	.cfi_offset 3, -16
 	movq	%rdi, %rbx
 	movq	16(%rdi), %rsi
 	testq	%rsi, %rsi
-	je	.L108
+	je	.L97
 	movq	request_payload_pool(%rip), %rdi
 	call	*objpool_release@GOTPCREL(%rip)
-.L108:
+.L97:
 	movq	request_pool(%rip), %rdi
 	movq	%rbx, %rsi
 	popq	%rbx
@@ -1145,30 +1061,24 @@ release_request:
 	jmp	*objpool_release@GOTPCREL(%rip)
 	.p2align 4,,10
 	.p2align 3
-.L112:
+.L101:
 	ret
 	.cfi_endproc
-.LFE201:
+.LFE202:
 	.size	release_request, .-release_request
-	.section	.rodata.str1.1
-.LC24:
-	.string	"io_uring_wait_cqe"
 	.section	.rodata.str1.8
 	.align 8
-.LC25:
+.LC24:
 	.string	"Async request failed: %s for event: %d\n"
 	.section	.rodata.str1.1
-.LC26:
+.LC25:
 	.string	"Unknown event type: %d\n"
-	.section	.text.unlikely
-.LCOLDB27:
 	.text
-.LHOTB27:
 	.p2align 4
 	.globl	server_loop
 	.type	server_loop, @function
 server_loop:
-.LFB202:
+.LFB203:
 	.cfi_startproc
 	endbr64
 	pushq	%r15
@@ -1183,201 +1093,144 @@ server_loop:
 	pushq	%r12
 	.cfi_def_cfa_offset 40
 	.cfi_offset 12, -40
-	movl	%edi, %r12d
 	pushq	%rbp
 	.cfi_def_cfa_offset 48
 	.cfi_offset 6, -48
-	leaq	ring(%rip), %rbp
 	pushq	%rbx
 	.cfi_def_cfa_offset 56
 	.cfi_offset 3, -56
-	subq	$72, %rsp
-	.cfi_def_cfa_offset 128
+	leaq	ring(%rip), %rbx
+	subq	$88, %rsp
+	.cfi_def_cfa_offset 144
+	movl	%edi, 12(%rsp)
+	leaq	20(%rsp), %r15
+	leaq	48(%rsp), %r14
+	movq	%r15, %rdx
+	leaq	32(%rsp), %r12
+	leaq	24(%rsp), %rbp
+	movq	%r14, %rsi
 	movq	%fs:40, %rax
-	movq	%rax, 56(%rsp)
+	movq	%rax, 72(%rsp)
 	xorl	%eax, %eax
-	leaq	20(%rsp), %r14
-	leaq	32(%rsp), %r13
 	movl	$16, 20(%rsp)
-	movq	%r14, %rdx
-	movq	%r13, %rsi
-	leaq	24(%rsp), %rbx
 	call	add_accept_request
+	vmovdqa	.LC23(%rip), %xmm0
+	vmovdqa	%xmm0, 32(%rsp)
 	.p2align 4,,10
 	.p2align 3
-.L134:
-	movl	$11, %eax
-	movl	176+ring(%rip), %ecx
-	shrx	%eax, 192+ring(%rip), %edx
-	andl	$1, %edx
-.L122:
-	movq	112+ring(%rip), %rax
-	movl	(%rax), %esi
-	movq	104+ring(%rip), %rax
-	movl	(%rax), %eax
-	cmpl	%eax, %esi
-	je	.L117
-	andl	%ecx, %eax
-	shlx	%edx, %eax, %eax
-	salq	$4, %rax
-	addq	152+ring(%rip), %rax
-	testb	$1, 201+ring(%rip)
-	jne	.L163
-	cmpq	$-1, (%rax)
-	jne	.L164
-	movq	104+ring(%rip), %rsi
-	movl	8(%rax), %edi
-	movl	(%rsi), %eax
-	incl	%eax
-	movl	%eax, (%rsi)
-	testl	%edi, %edi
-	jns	.L122
-.L117:
-	movq	$0, 24(%rsp)
-	.p2align 4,,10
-	.p2align 3
-.L120:
-	xorl	%edx, %edx
-	xorl	%r8d, %r8d
-	movl	$1, %ecx
-	movq	%rbx, %rsi
-	movq	%rbp, %rdi
-	call	*__io_uring_get_cqe@GOTPCREL(%rip)
-	movl	%eax, %edx
+.L106:
+	movq	%r12, %rdx
+	movq	%rbp, %rsi
+	movq	%rbx, %rdi
+	call	*io_uring_wait_cqe_timeout@GOTPCREL(%rip)
+	testl	%eax, %eax
+	js	.L139
 	movq	24(%rsp), %rax
-	movq	(%rax), %r15
-	testl	%edx, %edx
-	js	.L157
+	movq	(%rax), %r13
 	movl	8(%rax), %edi
-	movl	(%r15), %edx
+	movl	0(%r13), %edx
 	testl	%edi, %edi
-	js	.L165
-.L124:
+	js	.L140
 	cmpl	$1, %edx
-	je	.L125
+	je	.L141
 	cmpl	$2, %edx
-	je	.L126
+	je	.L114
 	testl	%edx, %edx
-	jne	.L127
-	movl	%r12d, %edi
-	movq	%r14, %rdx
-	movq	%r13, %rsi
+	jne	.L115
+	movl	12(%rsp), %edi
+	movq	%r14, %rsi
+	movq	%r15, %rdx
 	call	add_accept_request
 	movq	24(%rsp), %rax
 	movl	8(%rax), %edi
 	call	add_read_request
-	testq	%r15, %r15
-	je	.L129
-.L161:
-	movq	16(%r15), %rsi
+	movq	16(%r13), %rsi
 	testq	%rsi, %rsi
-	je	.L133
+	je	.L119
+.L138:
 	movq	request_payload_pool(%rip), %rdi
 	call	*objpool_release@GOTPCREL(%rip)
-.L133:
+.L119:
 	movq	request_pool(%rip), %rdi
-	movq	%r15, %rsi
+	movq	%r13, %rsi
 	call	*objpool_release@GOTPCREL(%rip)
-.L129:
-	cmpq	$0, 24(%rsp)
-	je	.L134
+	movq	24(%rsp), %rax
+.L117:
+	testq	%rax, %rax
+	je	.L106
+.L112:
 	movq	104+ring(%rip), %rdx
 	movl	(%rdx), %eax
 	incl	%eax
 	movl	%eax, (%rdx)
-	jmp	.L134
+	jmp	.L106
 	.p2align 4,,10
 	.p2align 3
-.L163:
-	movq	%rax, 24(%rsp)
-	testq	%rax, %rax
-	je	.L120
-	movq	(%rax), %r15
-.L166:
-	movl	8(%rax), %edi
-	movl	(%r15), %edx
+.L139:
+	movq	pending(%rip), %rdi
+	cmpq	$0, 16(%rdi)
+	je	.L106
+	call	*stack_pop@GOTPCREL(%rip)
+	jmp	.L106
+	.p2align 4,,10
+	.p2align 3
+.L115:
+	movq	stderr(%rip), %rdi
+	leaq	.LC25(%rip), %rsi
+	xorl	%eax, %eax
+	call	*fprintf@GOTPCREL(%rip)
+	movq	16(%r13), %rsi
+	testq	%rsi, %rsi
+	jne	.L138
+	jmp	.L119
+	.p2align 4,,10
+	.p2align 3
+.L114:
+	movl	8(%r13), %edi
+	call	*close@GOTPCREL(%rip)
+	movq	16(%r13), %rsi
+	testq	%rsi, %rsi
+	jne	.L138
+	jmp	.L119
+	.p2align 4,,10
+	.p2align 3
+.L141:
 	testl	%edi, %edi
-	jns	.L124
-.L165:
+	je	.L112
+	movl	8(%r13), %edx
+	movq	24(%r13), %rsi
+	movq	16(%r13), %rdi
+	call	handle_http_method
+	movq	%r13, %rdi
+	call	release_request
+	movq	24(%rsp), %rax
+	jmp	.L117
+	.p2align 4,,10
+	.p2align 3
+.L140:
 	negl	%edi
 	movl	%edx, 12(%rsp)
 	call	*strerror@GOTPCREL(%rip)
 	movq	stderr(%rip), %rdi
 	movl	12(%rsp), %ecx
-	leaq	.LC25(%rip), %rsi
+	leaq	.LC24(%rip), %rsi
 	movq	%rax, %rdx
 	xorl	%eax, %eax
 	call	*fprintf@GOTPCREL(%rip)
 	movl	$1, %edi
 	call	*exit@GOTPCREL(%rip)
-	.p2align 4,,10
-	.p2align 3
-.L127:
-	movq	stderr(%rip), %rdi
-	xorl	%eax, %eax
-	leaq	.LC26(%rip), %rsi
-	call	*fprintf@GOTPCREL(%rip)
-	testq	%r15, %r15
-	jne	.L161
-	jmp	.L129
-	.p2align 4,,10
-	.p2align 3
-.L126:
-	movl	8(%r15), %edi
-	call	*close@GOTPCREL(%rip)
-	testq	%r15, %r15
-	jne	.L161
-	jmp	.L129
-	.p2align 4,,10
-	.p2align 3
-.L125:
-	testl	%edi, %edi
-	je	.L129
-	movq	%r15, %rdi
-	call	handle_client_request
-	movq	%r15, %rdi
-	call	release_request
-	jmp	.L129
-	.p2align 4,,10
-	.p2align 3
-.L164:
-	movq	%rax, 24(%rsp)
-	movq	(%rax), %r15
-	jmp	.L166
 	.cfi_endproc
-	.section	.text.unlikely
-	.cfi_startproc
-	.type	server_loop.cold, @function
-server_loop.cold:
-.LFSB202:
-.L157:
-	.cfi_def_cfa_offset 128
-	.cfi_offset 3, -56
-	.cfi_offset 6, -48
-	.cfi_offset 12, -40
-	.cfi_offset 13, -32
-	.cfi_offset 14, -24
-	.cfi_offset 15, -16
-	leaq	.LC24(%rip), %rdi
-	call	fatal_error
-	.cfi_endproc
-.LFE202:
-	.text
+.LFE203:
 	.size	server_loop, .-server_loop
-	.section	.text.unlikely
-	.size	server_loop.cold, .-server_loop.cold
-.LCOLDE27:
-	.text
-.LHOTE27:
 	.section	.rodata.str1.1
-.LC28:
+.LC26:
 	.string	"Memory usage: %ld KB\n"
 	.text
 	.p2align 4
 	.globl	print_memory_usage
 	.type	print_memory_usage, @function
 print_memory_usage:
-.LFB203:
+.LFB204:
 	.cfi_startproc
 	endbr64
 	subq	$168, %rsp
@@ -1390,37 +1243,37 @@ print_memory_usage:
 	call	*getrusage@GOTPCREL(%rip)
 	movq	32(%rsp), %rsi
 	xorl	%eax, %eax
-	leaq	.LC28(%rip), %rdi
+	leaq	.LC26(%rip), %rdi
 	call	*printf@GOTPCREL(%rip)
 	movq	152(%rsp), %rax
 	subq	%fs:40, %rax
-	jne	.L171
+	jne	.L146
 	addq	$168, %rsp
 	.cfi_remember_state
 	.cfi_def_cfa_offset 8
 	ret
-.L171:
+.L146:
 	.cfi_restore_state
 	call	*__stack_chk_fail@GOTPCREL(%rip)
 	.cfi_endproc
-.LFE203:
+.LFE204:
 	.size	print_memory_usage, .-print_memory_usage
 	.section	.rodata.str1.1
-.LC29:
+.LC27:
 	.string	"^C pressed. Shutting down."
 	.text
 	.p2align 4
 	.globl	sigint_handler
 	.type	sigint_handler, @function
 sigint_handler:
-.LFB204:
+.LFB205:
 	.cfi_startproc
 	endbr64
 	pushq	%rax
 	.cfi_def_cfa_offset 16
 	popq	%rax
 	.cfi_def_cfa_offset 8
-	leaq	.LC29(%rip), %rdi
+	leaq	.LC27(%rip), %rdi
 	subq	$8, %rsp
 	.cfi_def_cfa_offset 16
 	call	*puts@GOTPCREL(%rip)
@@ -1431,107 +1284,141 @@ sigint_handler:
 	xorl	%edi, %edi
 	call	*exit@GOTPCREL(%rip)
 	.cfi_endproc
-.LFE204:
+.LFE205:
 	.size	sigint_handler, .-sigint_handler
 	.section	.rodata.str1.1
-.LC30:
+.LC28:
 	.string	"APP_2"
-.LC31:
+.LC29:
 	.string	"APP_1"
-.LC32:
+.LC30:
 	.string	"8002"
-.LC33:
+.LC31:
 	.string	"localhost"
-.LC34:
+.LC32:
 	.string	"8001"
+.LC33:
+	.string	"sockets/one.sock"
+.LC34:
+	.string	"sockets/two.sock"
 .LC35:
+	.string	"v3"
+.LC36:
 	.string	"APP_ID"
 	.section	.rodata.str1.8
 	.align 8
-.LC36:
+.LC37:
 	.string	"APP_ID environment variable is not set.\n"
 	.section	.rodata.str1.1
-.LC37:
-	.string	"data/%s.bin"
 .LC38:
-	.string	"HOST_DEFAULT"
+	.string	"sched_setaffinity"
 .LC39:
-	.string	"PORT_DEFAULT"
+	.string	"data/%s.bin"
 .LC40:
-	.string	"HOST_FALLBACK"
+	.string	"HOST_DEFAULT"
 .LC41:
+	.string	"PORT_DEFAULT"
+.LC42:
+	.string	"HOST_FALLBACK"
+.LC43:
 	.string	"PORT_FALLBACK"
 	.section	.rodata.str1.8
 	.align 8
-.LC42:
+.LC44:
 	.string	"Using default processor: %s:%s\n"
 	.align 8
-.LC43:
+.LC45:
 	.string	"Using fallback processor: %s:%s\n"
 	.section	.rodata.str1.1
-.LC44:
-	.string	"main.c"
-.LC45:
-	.string	"res == 0"
 .LC46:
 	.string	"APP_PORT"
 .LC47:
+	.string	"socket"
+.LC48:
+	.string	"bind"
+.LC49:
+	.string	"listen"
+.LC50:
+	.string	"chmod"
+.LC51:
 	.string	"io_uring_queue_init"
 	.section	.text.unlikely
-.LCOLDB48:
+.LCOLDB52:
 	.section	.text.startup,"ax",@progbits
-.LHOTB48:
+.LHOTB52:
 	.p2align 4
 	.globl	main
 	.type	main, @function
 main:
-.LFB206:
+.LFB207:
 	.cfi_startproc
 	endbr64
-	pushq	%r13
-	.cfi_def_cfa_offset 16
-	.cfi_offset 13, -16
-	leaq	.LC35(%rip), %rdi
-	pushq	%r12
-	.cfi_def_cfa_offset 24
-	.cfi_offset 12, -24
 	pushq	%rbp
-	.cfi_def_cfa_offset 32
-	.cfi_offset 6, -32
+	.cfi_def_cfa_offset 16
+	.cfi_offset 6, -16
+	leaq	.LC35(%rip), %rdi
+	movq	%rsp, %rbp
+	.cfi_def_cfa_register 6
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
 	pushq	%rbx
-	.cfi_def_cfa_offset 40
-	.cfi_offset 3, -40
-	subq	$24, %rsp
-	.cfi_def_cfa_offset 64
+	subq	$264, %rsp
+	.cfi_offset 15, -24
+	.cfi_offset 14, -32
+	.cfi_offset 13, -40
+	.cfi_offset 12, -48
+	.cfi_offset 3, -56
 	movq	%fs:40, %rax
-	movq	%rax, 8(%rsp)
+	movq	%rax, 248(%rsp)
 	xorl	%eax, %eax
+	call	*puts@GOTPCREL(%rip)
+	leaq	.LC36(%rip), %rdi
 	call	*getenv@GOTPCREL(%rip)
 	testq	%rax, %rax
-	je	.L188
-	leaq	.LC31(%rip), %rbp
+	je	.L175
+	leaq	.LC29(%rip), %r13
 	movq	%rax, %rdi
-	leaq	.LC37(%rip), %r12
 	movq	%rax, %rbx
-	movq	%rbp, %rsi
+	movq	%r13, %rsi
 	call	*strcmp@GOTPCREL(%rip)
-	movq	%rbx, %rcx
-	leaq	storage_file(%rip), %rbx
-	movq	%r12, %rdx
+	vpxor	%xmm0, %xmm0, %xmm0
+	leaq	112(%rsp), %rdx
+	movl	$128, %esi
 	testl	%eax, %eax
-	leaq	.LC30(%rip), %rax
-	movq	%rbx, %rdi
+	movl	%eax, %r12d
+	leaq	.LC28(%rip), %rax
+	vmovdqu	%ymm0, 184(%rsp)
+	cmove	%rax, %r13
+	setne	%cl
+	movl	$1, %eax
+	xorl	%edi, %edi
+	shlx	%rcx, %rax, %rax
+	movq	%rax, 112(%rsp)
+	vmovdqu	%ymm0, 120(%rsp)
+	vmovdqu	%ymm0, 152(%rsp)
+	vmovdqu	%ymm0, 208(%rsp)
+	vzeroupper
+	call	*sched_setaffinity@GOTPCREL(%rip)
+	cmpl	$-1, %eax
+	je	.L168
+	movq	%rbx, %rcx
+	leaq	.LC39(%rip), %r14
+	leaq	storage_file(%rip), %rbx
 	movl	$128, %esi
-	cmove	%rax, %rbp
+	movq	%r14, %rdx
+	movq	%rbx, %rdi
 	xorl	%eax, %eax
 	call	*snprintf@GOTPCREL(%rip)
-	movq	%r12, %rdx
+	movq	%r13, %rcx
+	movq	%r14, %rdx
 	movl	$128, %esi
-	xorl	%eax, %eax
-	movq	%rbp, %rcx
 	leaq	aux_file(%rip), %rdi
+	xorl	%eax, %eax
 	call	*snprintf@GOTPCREL(%rip)
 	movq	%rbx, %rdi
+	leaq	payload(%rip), %rbx
 	call	*storage_create@GOTPCREL(%rip)
 	movl	$40960, %esi
 	movl	$48, %edi
@@ -1547,94 +1434,119 @@ main:
 	call	*objpool_create@GOTPCREL(%rip)
 	movq	%rax, request_payload_pool(%rip)
 	xorl	%eax, %eax
-	call	*ch_init@GOTPCREL(%rip)
-	leaq	.LC38(%rip), %rdi
-	movq	%rax, payment_req_ch(%rip)
-	call	*getenv@GOTPCREL(%rip)
-	leaq	.LC39(%rip), %rdi
-	movq	%rax, %rbp
-	call	*getenv@GOTPCREL(%rip)
+	call	*stack_create@GOTPCREL(%rip)
+	movq	%rbx, %rsi
+	leaq	default_req(%rip), %rdi
+	movq	%rax, pending(%rip)
+	call	*init_payment_request@GOTPCREL(%rip)
+	movq	%rbx, %rsi
+	leaq	fallback_req(%rip), %rdi
+	call	*init_payment_request@GOTPCREL(%rip)
 	leaq	.LC40(%rip), %rdi
-	movq	%rax, %r13
 	call	*getenv@GOTPCREL(%rip)
 	leaq	.LC41(%rip), %rdi
+	movq	%rax, %r13
+	call	*getenv@GOTPCREL(%rip)
+	leaq	.LC42(%rip), %rdi
+	movq	%rax, %r15
+	call	*getenv@GOTPCREL(%rip)
+	leaq	.LC43(%rip), %rdi
 	movq	%rax, %rbx
 	call	*getenv@GOTPCREL(%rip)
-	movq	%rax, %r12
-	testq	%rbp, %rbp
-	je	.L183
+	movq	%rax, %r14
+	testq	%r13, %r13
+	je	.L163
 	testq	%rbx, %rbx
-	je	.L183
-.L177:
-	movq	%r13, %rdx
-	movq	%rbp, %rsi
-	leaq	.LC42(%rip), %rdi
-	xorl	%eax, %eax
-	call	*printf@GOTPCREL(%rip)
-	movq	%r12, %rdx
-	movq	%rbx, %rsi
-	leaq	.LC43(%rip), %rdi
-	xorl	%eax, %eax
-	call	*printf@GOTPCREL(%rip)
+	je	.L163
+.L153:
+	movq	%r15, %rdx
 	movq	%r13, %rsi
-	movq	%rbp, %rdi
+	leaq	.LC44(%rip), %rdi
+	xorl	%eax, %eax
+	call	*printf@GOTPCREL(%rip)
+	movq	%r14, %rdx
+	movq	%rbx, %rsi
+	leaq	.LC45(%rip), %rdi
+	xorl	%eax, %eax
+	call	*printf@GOTPCREL(%rip)
+	movq	%r15, %rsi
+	movq	%r13, %rdi
 	call	*client_create@GOTPCREL(%rip)
-	movq	%r12, %rsi
 	movq	%rbx, %rdi
+	movq	%r14, %rsi
+	leaq	.LC46(%rip), %rbx
 	movq	%rax, payment_processor_default(%rip)
 	call	*client_create@GOTPCREL(%rip)
-	xorl	%ecx, %ecx
-	xorl	%esi, %esi
-	movq	%rsp, %rdi
-	leaq	worker(%rip), %rdx
-	movq	%rax, payment_processor_fallback(%rip)
-	call	*pthread_create@GOTPCREL(%rip)
-	testl	%eax, %eax
-	jne	.L189
-	leaq	.LC46(%rip), %rbx
 	movq	%rbx, %rdi
+	movq	%rax, payment_processor_fallback(%rip)
 	call	*getenv@GOTPCREL(%rip)
-	movl	$9999, %edi
 	testq	%rax, %rax
-	je	.L179
+	je	.L154
 	movq	%rbx, %rdi
 	call	*getenv@GOTPCREL(%rip)
 	movl	$10, %edx
 	xorl	%esi, %esi
 	movq	%rax, %rdi
-	call	*strtol@GOTPCREL(%rip)
-	movl	%eax, %edi
-.L179:
-	call	setup_listening_socket
+	call	*__isoc23_strtol@GOTPCREL(%rip)
+.L154:
+	testl	%r12d, %r12d
+	leaq	.LC33(%rip), %rax
+	leaq	.LC34(%rip), %r12
+	movl	$1, %esi
+	cmove	%rax, %r12
+	movl	$1, %edi
+	xorl	%edx, %edx
+	call	*socket@GOTPCREL(%rip)
+	movl	%eax, %ebx
+	testl	%eax, %eax
+	js	.L169
+	movl	$107, %edx
+	movq	%r12, %rsi
+	movl	$1, %eax
+	movq	%rsp, %r13
+	leaq	2(%rsp), %rdi
+	movw	%ax, (%rsp)
+	call	*strncpy@GOTPCREL(%rip)
+	movq	%r12, %rdi
+	call	*unlink@GOTPCREL(%rip)
+	movl	$110, %edx
+	movq	%r13, %rsi
+	movl	%ebx, %edi
+	call	*bind@GOTPCREL(%rip)
+	testl	%eax, %eax
+	js	.L170
+	movl	$1024, %esi
+	movl	%ebx, %edi
+	call	*listen@GOTPCREL(%rip)
+	testl	%eax, %eax
+	js	.L171
+	movl	$438, %esi
+	movq	%r12, %rdi
+	call	*chmod@GOTPCREL(%rip)
+	testl	%eax, %eax
+	js	.L172
 	leaq	sigint_handler(%rip), %rsi
 	movl	$2, %edi
-	movl	%eax, %ebx
 	call	*signal@GOTPCREL(%rip)
 	xorl	%edx, %edx
 	leaq	ring(%rip), %rsi
 	movl	$1024, %edi
 	call	*io_uring_queue_init@GOTPCREL(%rip)
 	testl	%eax, %eax
-	jne	.L186
+	jne	.L173
 	xorl	%eax, %eax
 	call	print_memory_usage
 	movl	%ebx, %edi
 	call	server_loop
-.L189:
-	leaq	__PRETTY_FUNCTION__.0(%rip), %rcx
-	movl	$439, %edx
-	leaq	.LC44(%rip), %rsi
-	leaq	.LC45(%rip), %rdi
-	call	*__assert_fail@GOTPCREL(%rip)
-.L183:
-	leaq	.LC33(%rip), %rbx
-	leaq	.LC32(%rip), %r12
-	leaq	.LC34(%rip), %r13
-	movq	%rbx, %rbp
-	jmp	.L177
-.L188:
+.L163:
+	leaq	.LC31(%rip), %rbx
+	leaq	.LC30(%rip), %r14
+	leaq	.LC32(%rip), %r15
+	movq	%rbx, %r13
+	jmp	.L153
+.L175:
 	movq	stderr(%rip), %rcx
-	leaq	.LC36(%rip), %rdi
+	leaq	.LC37(%rip), %rdi
 	movl	$40, %edx
 	movl	$1, %esi
 	call	*fwrite@GOTPCREL(%rip)
@@ -1645,31 +1557,53 @@ main:
 	.cfi_startproc
 	.type	main.cold, @function
 main.cold:
-.LFSB206:
-.L186:
-	.cfi_def_cfa_offset 64
-	.cfi_offset 3, -40
-	.cfi_offset 6, -32
-	.cfi_offset 12, -24
-	.cfi_offset 13, -16
+.LFSB207:
+.L169:
+	.cfi_def_cfa 6, 16
+	.cfi_offset 3, -56
+	.cfi_offset 6, -16
+	.cfi_offset 12, -48
+	.cfi_offset 13, -40
+	.cfi_offset 14, -32
+	.cfi_offset 15, -24
 	leaq	.LC47(%rip), %rdi
 	call	*perror@GOTPCREL(%rip)
 	movl	$1, %edi
 	call	*exit@GOTPCREL(%rip)
+.L168:
+	leaq	.LC38(%rip), %rdi
+	call	*perror@GOTPCREL(%rip)
+	movl	$1, %edi
+	call	*exit@GOTPCREL(%rip)
+.L173:
+	leaq	.LC51(%rip), %rdi
+	call	*perror@GOTPCREL(%rip)
+	movl	$1, %edi
+	call	*exit@GOTPCREL(%rip)
+.L172:
+	leaq	.LC50(%rip), %rdi
+	call	*perror@GOTPCREL(%rip)
+	movl	$1, %edi
+	call	*exit@GOTPCREL(%rip)
+.L171:
+	leaq	.LC49(%rip), %rdi
+	call	*perror@GOTPCREL(%rip)
+	movl	$1, %edi
+	call	*exit@GOTPCREL(%rip)
+.L170:
+	leaq	.LC48(%rip), %rdi
+	call	*perror@GOTPCREL(%rip)
+	movl	$1, %edi
+	call	*exit@GOTPCREL(%rip)
 	.cfi_endproc
-.LFE206:
+.LFE207:
 	.section	.text.startup
 	.size	main, .-main
 	.section	.text.unlikely
 	.size	main.cold, .-main.cold
-.LCOLDE48:
+.LCOLDE52:
 	.section	.text.startup
-.LHOTE48:
-	.section	.rodata
-	.type	__PRETTY_FUNCTION__.0, @object
-	.size	__PRETTY_FUNCTION__.0, 5
-__PRETTY_FUNCTION__.0:
-	.string	"main"
+.LHOTE52:
 	.globl	aux_file
 	.bss
 	.align 32
@@ -1692,46 +1626,46 @@ amount:
 	.globl	summary_json
 	.section	.rodata.str1.8
 	.align 8
-.LC49:
+.LC53:
 	.string	"{\"default\":{\"totalRequests\":%lu,\"totalAmount\":%.8f},\"fallback\":{\"totalRequests\":%lu,\"totalAmount\":%.8f}}"
 	.section	.data.rel.local,"aw"
 	.align 8
 	.type	summary_json, @object
 	.size	summary_json, 8
 summary_json:
-	.quad	.LC49
+	.quad	.LC53
 	.globl	http_200_json_content
 	.section	.rodata.str1.8
 	.align 8
-.LC50:
+.LC54:
 	.string	"HTTP/1.0 200 OK\r\nContent-Type: application/json\r\nContent-Length: %lu\r\n\r\n%s"
 	.section	.data.rel.local
 	.align 8
 	.type	http_200_json_content, @object
 	.size	http_200_json_content, 8
 http_200_json_content:
-	.quad	.LC50
+	.quad	.LC54
 	.globl	http_empty_200_content
 	.section	.rodata.str1.1
-.LC51:
+.LC55:
 	.string	"HTTP/1.0 200 OK\r\n\r\n"
 	.section	.data.rel.local
 	.align 8
 	.type	http_empty_200_content, @object
 	.size	http_empty_200_content, 8
 http_empty_200_content:
-	.quad	.LC51
+	.quad	.LC55
 	.globl	unimplemented_content
 	.section	.rodata.str1.8
 	.align 8
-.LC52:
+.LC56:
 	.string	"HTTP/1.0 400 Bad Request\r\nContent-type: text/html\r\n\r\n"
 	.section	.data.rel.local
 	.align 8
 	.type	unimplemented_content, @object
 	.size	unimplemented_content, 8
 unimplemented_content:
-	.quad	.LC52
+	.quad	.LC56
 	.globl	ring
 	.bss
 	.align 32
@@ -1739,6 +1673,30 @@ unimplemented_content:
 	.size	ring, 216
 ring:
 	.zero	216
+	.globl	payload
+	.align 32
+	.type	payload, @object
+	.size	payload, 128
+payload:
+	.zero	128
+	.globl	fallback_req
+	.align 32
+	.type	fallback_req, @object
+	.size	fallback_req, 32
+fallback_req:
+	.zero	32
+	.globl	default_req
+	.align 32
+	.type	default_req, @object
+	.size	default_req, 32
+default_req:
+	.zero	32
+	.globl	pending
+	.align 8
+	.type	pending, @object
+	.size	pending, 8
+pending:
+	.zero	8
 	.globl	storage
 	.align 8
 	.type	storage, @object
@@ -1756,12 +1714,6 @@ payment_processor_fallback:
 	.type	payment_processor_default, @object
 	.size	payment_processor_default, 8
 payment_processor_default:
-	.zero	8
-	.globl	payment_req_ch
-	.align 8
-	.type	payment_req_ch, @object
-	.size	payment_req_ch, 8
-payment_req_ch:
 	.zero	8
 	.globl	request_payload_pool
 	.align 8
@@ -1783,10 +1735,15 @@ payment_req_pool:
 	.zero	8
 	.section	.rodata.cst8,"aM",@progbits,8
 	.align 8
-.LC13:
+.LC10:
 	.long	-1
 	.long	-1900
-	.ident	"GCC: (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0"
+	.section	.rodata.cst16,"aM",@progbits,16
+	.align 16
+.LC23:
+	.quad	0
+	.quad	1000000
+	.ident	"Asm x86_64"
 	.section	.note.GNU-stack,"",@progbits
 	.section	.note.gnu.property,"a"
 	.align 8
