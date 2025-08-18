@@ -113,6 +113,10 @@ stack_create_page.cold:
 .LCOLDE3:
 	.text
 .LHOTE3:
+	.section	.text.unlikely
+.LCOLDB4:
+	.text
+.LHOTB4:
 	.p2align 4
 	.globl	stack_push
 	.type	stack_push, @function
@@ -120,43 +124,91 @@ stack_push:
 .LFB24:
 	.cfi_startproc
 	endbr64
+	pushq	%r12
+	.cfi_def_cfa_offset 16
+	.cfi_offset 12, -16
+	movq	%rsi, %r12
 	pushq	%rbp
-	.cfi_def_cfa_offset 16
-	.cfi_offset 6, -16
-	movq	%rsi, %rbp
+	.cfi_def_cfa_offset 24
+	.cfi_offset 6, -24
 	pushq	%rbx
-	.cfi_def_cfa_offset 24
-	.cfi_offset 3, -24
-	movq	%rdi, %rbx
-	subq	$8, %rsp
 	.cfi_def_cfa_offset 32
+	.cfi_offset 3, -32
+	movq	%rdi, %rbx
 	cmpq	$0, (%rdi)
-	je	.L14
-	movq	8(%rdi), %rdx
-	movl	(%rdx), %eax
+	je	.L25
+	movq	8(%rdi), %rbp
+	movl	0(%rbp), %eax
 	cmpl	$510, %eax
-	jle	.L15
-.L14:
-	movq	%rbx, %rdi
-	call	stack_create_page
-	movq	8(%rbx), %rdx
-	movl	(%rdx), %eax
-.L15:
+	jle	.L17
+	movl	$4112, %edi
+	call	*malloc@GOTPCREL(%rip)
+	testq	%rax, %rax
+	je	.L15
+	movl	$-1, (%rax)
+	movq	$0, 8(%rax)
+	movq	%rax, 8(%rbp)
+	movq	%rax, %rbp
+	movq	%rax, 8(%rbx)
+	xorl	%eax, %eax
+	jmp	.L16
+	.p2align 4,,10
+	.p2align 3
+.L17:
 	incl	%eax
-	movl	%eax, (%rdx)
+.L16:
+	movl	%eax, 0(%rbp)
 	cltq
-	movq	%rbp, 16(%rdx,%rax,8)
+	movq	%r12, 16(%rbp,%rax,8)
 	incq	16(%rbx)
-	addq	$8, %rsp
-	.cfi_def_cfa_offset 24
 	popq	%rbx
-	.cfi_def_cfa_offset 16
+	.cfi_remember_state
+	.cfi_def_cfa_offset 24
 	popq	%rbp
+	.cfi_def_cfa_offset 16
+	popq	%r12
 	.cfi_def_cfa_offset 8
 	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	.cfi_restore_state
+	movl	$4112, %edi
+	call	*malloc@GOTPCREL(%rip)
+	vmovq	%rax, %xmm1
+	movq	%rax, %rbp
+	vpunpcklqdq	%xmm1, %xmm1, %xmm0
+	testq	%rax, %rax
+	je	.L15
+	movl	$-1, (%rax)
+	movq	$0, 8(%rax)
+	xorl	%eax, %eax
+	vmovdqu	%xmm0, (%rbx)
+	jmp	.L16
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	stack_push.cold, @function
+stack_push.cold:
+.LFSB24:
+.L15:
+	.cfi_def_cfa_offset 32
+	.cfi_offset 3, -32
+	.cfi_offset 6, -24
+	.cfi_offset 12, -16
+	leaq	.LC2(%rip), %rdi
+	call	*perror@GOTPCREL(%rip)
+	movl	$1, %edi
+	call	*exit@GOTPCREL(%rip)
 	.cfi_endproc
 .LFE24:
+	.text
 	.size	stack_push, .-stack_push
+	.section	.text.unlikely
+	.size	stack_push.cold, .-stack_push.cold
+.LCOLDE4:
+	.text
+.LHOTE4:
 	.p2align 4
 	.globl	stack_pop
 	.type	stack_pop, @function
@@ -175,17 +227,17 @@ stack_pop:
 	.cfi_def_cfa_offset 32
 	movq	8(%rdi), %rdi
 	testq	%rdi, %rdi
-	je	.L24
+	je	.L33
 	movslq	(%rdi), %rax
 	cmpl	$-1, %eax
-	je	.L24
+	je	.L33
 	leal	-1(%rax), %edx
 	movq	16(%rdi,%rax,8), %rbp
 	movl	%edx, (%rdi)
 	decq	16(%rbx)
 	cmpl	$-1, %edx
-	je	.L27
-.L17:
+	je	.L36
+.L26:
 	addq	$8, %rsp
 	.cfi_remember_state
 	.cfi_def_cfa_offset 24
@@ -197,24 +249,24 @@ stack_pop:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L27:
+.L36:
 	.cfi_restore_state
 	movq	(%rbx), %rdx
 	cmpq	%rdx, %rdi
-	je	.L28
+	je	.L37
 	movq	8(%rdx), %rax
 	movq	%rdx, 8(%rbx)
 	cmpq	%rax, %rdi
-	je	.L21
+	je	.L30
 	.p2align 4,,10
 	.p2align 3
-.L22:
+.L31:
 	movq	%rax, %rdx
 	movq	8(%rax), %rax
 	cmpq	%rax, %rdi
-	jne	.L22
+	jne	.L31
 	movq	%rdx, 8(%rbx)
-.L21:
+.L30:
 	movq	$0, 8(%rdx)
 	call	*free@GOTPCREL(%rip)
 	addq	$8, %rsp
@@ -228,7 +280,7 @@ stack_pop:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L24:
+.L33:
 	.cfi_restore_state
 	addq	$8, %rsp
 	.cfi_remember_state
@@ -242,12 +294,12 @@ stack_pop:
 	ret
 	.p2align 4,,10
 	.p2align 3
-.L28:
+.L37:
 	.cfi_restore_state
 	call	*free@GOTPCREL(%rip)
 	vpxor	%xmm0, %xmm0, %xmm0
 	vmovdqu	%xmm0, (%rbx)
-	jmp	.L17
+	jmp	.L26
 	.cfi_endproc
 .LFE25:
 	.size	stack_pop, .-stack_pop
@@ -269,16 +321,16 @@ stack_destroy:
 	.cfi_def_cfa_offset 32
 	movq	(%rdi), %rbx
 	testq	%rbx, %rbx
-	je	.L30
+	je	.L39
 	.p2align 4,,10
 	.p2align 3
-.L31:
+.L40:
 	movq	%rbx, %rdi
 	movq	8(%rbx), %rbx
 	call	*free@GOTPCREL(%rip)
 	testq	%rbx, %rbx
-	jne	.L31
-.L30:
+	jne	.L40
+.L39:
 	addq	$8, %rsp
 	.cfi_def_cfa_offset 24
 	movq	%rbp, %rdi

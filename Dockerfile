@@ -1,6 +1,6 @@
 FROM alpine:latest AS builder
 
-RUN apk add --no-cache build-base liburing-dev linux-headers
+RUN apk add --no-cache build-base linux-headers
 
 WORKDIR /build
 
@@ -10,7 +10,7 @@ RUN make build
 
 FROM alpine:latest
 
-RUN apk add --no-cache liburing gcompat
+RUN apk add --no-cache gcompat
 
 WORKDIR /app
 
